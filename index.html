@@ -61,6 +61,7 @@
     .calendar-weekdays span{font-size:9px;color:var(--muted);font-weight:800;padding:5px 0}
     .calendar-day{border:0;background:#f4f8f9;color:var(--ink);border-radius:9px;min-width:0;width:100%;aspect-ratio:1/1;min-height:36px;font-size:12px;font-weight:700;display:grid;place-items:center;padding:0}
     .calendar-day:disabled{background:#f1f3f4;color:#c1c9cc;text-decoration:line-through;cursor:not-allowed}
+    .calendar-day.booking-complete-day:disabled{background:#d1d5db !important;color:#374151 !important;border:1px solid #9ca3af !important;text-decoration:line-through;opacity:1;cursor:not-allowed}
     .calendar-day.leave-day:disabled{background:#ffd6d6 !important;color:#b42318 !important;border:1px solid #e5484d !important;box-shadow:inset 0 0 0 1px #e5484d;text-decoration:line-through;opacity:1;cursor:not-allowed}
     .calendar-day:not(:disabled):hover,.calendar-day.selected{background:var(--teal);color:#fff}
     .calendar-day.empty{visibility:hidden;pointer-events:none}.calendar-head button:disabled{opacity:.35;cursor:not-allowed}.calendar-weekdays span{min-width:0;overflow:hidden;text-overflow:clip}
@@ -153,7 +154,7 @@
             <div class="col-12"><label class="form-label" for="patientDistrict" data-i18n="district">District</label><input class="form-control" id="patientDistrict" placeholder="Enter district" data-i18n-placeholder="districtPlaceholder"></div>
             <div class="col-12"><label class="form-label" for="patientPhone" data-i18n="mobile">Mobile number *</label><input class="form-control" id="patientPhone" type="tel" required pattern="[0-9+() -]{8,16}" placeholder="Your contact number" data-i18n-placeholder="phonePlaceholder"></div>
             <div class="col-12"><label class="form-label" for="opNumber" data-i18n="opLabel">OP number (optional)</label><input class="form-control" id="opNumber" type="text" placeholder="Enter OP number if already registered" data-i18n-placeholder="opPlaceholder"></div>
-            <div class="col-12"><label class="form-label" for="visitDate" data-i18n="date">Preferred date *</label><input class="form-control" id="visitDate" type="text" placeholder="Choose date" data-i18n-placeholder="chooseDate" readonly required autocomplete="off" aria-haspopup="dialog" aria-expanded="false"><div id="datePicker" class="date-picker mt-2" role="dialog" aria-label="Choose appointment date" data-i18n-aria="calendar" hidden><div class="calendar-head"><button type="button" id="prevMonth" aria-label="Previous month" data-i18n-aria="previousMonth">‹</button><strong id="calendarMonth"></strong><button type="button" id="nextMonth" aria-label="Next month" data-i18n-aria="nextMonth">›</button></div><div id="calendarWeekdays" class="calendar-grid calendar-weekdays"><span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span></div><div id="calendarDays" class="calendar-grid"></div><div class="calendar-legend"><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#d92d20;margin-right:4px"></span><span data-i18n="leaveLegend">Red = doctor leave</span> &nbsp; • &nbsp; <span data-i18n="unavailableLegend">Grey = non-consulting / past dates</span></div></div></div>
+            <div class="col-12"><label class="form-label" for="visitDate" data-i18n="date">Preferred date *</label><input class="form-control" id="visitDate" type="text" placeholder="Choose date" data-i18n-placeholder="chooseDate" readonly required autocomplete="off" aria-haspopup="dialog" aria-expanded="false"><div id="datePicker" class="date-picker mt-2" role="dialog" aria-label="Choose appointment date" data-i18n-aria="calendar" hidden><div class="calendar-head"><button type="button" id="prevMonth" aria-label="Previous month" data-i18n-aria="previousMonth">‹</button><strong id="calendarMonth"></strong><button type="button" id="nextMonth" aria-label="Next month" data-i18n-aria="nextMonth">›</button></div><div id="calendarWeekdays" class="calendar-grid calendar-weekdays"><span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span></div><div id="calendarDays" class="calendar-grid"></div><div class="calendar-legend"><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#d92d20;margin-right:4px"></span><span data-i18n="leaveLegend">Red = doctor leave</span> &nbsp; • &nbsp; <span data-i18n="unavailableLegend">Grey = non-consulting / past / fully booked dates</span></div></div></div>
             <div class="col-12"><label class="form-label" for="visitTime" data-i18n="time">Preferred time</label><select class="form-select" id="visitTime" required><option value="" data-i18n="selectTime">Select preferred time</option></select></div>
             <div class="col-12"><div id="availabilityMessage" class="small rounded-3 p-2" style="display:none" role="status" aria-live="polite"></div></div>
             <div class="col-12"><label class="form-label" for="reason" data-i18n="reason">Reason for visit (optional)</label><textarea class="form-control" id="reason" rows="2" placeholder="Briefly describe the reason for appointment" data-i18n-placeholder="reasonPlaceholder"></textarea></div>
@@ -170,12 +171,13 @@
 <script>
   // DATA:  
   const doctors = [
-    {id:1,name:"Dr. Rajesh Krishnan",degree:"MBBS, MD (General Medicine)",specialty:"General Medicine",experience:"20+ years",fee:"Hospital to confirm",days:["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"],leaveDates:["2026-12-25"],preferredTimes:["Morning(10:00 AM to 1:30 PM)","Evening(3:30 PM to 5:00 PM)"],specialSessions:{"2026-11-11":["Morning"]},photo:"https://www.santhinursinghome.com/uploads/doctors/6aa3dd406456e9541a532e64f2dea5c4.jpeg"},
-    {id:2,name:"Dr. Shgaji P S",degree:"MBBS, MD (General Medicine)",specialty:"General Medicine",experience:"20+ years",fee:"Hospital to confirm",days:["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"],leaveDates:[],preferredTimes:["Morning","Evening"],photo:"https://www.santhinursinghome.com/uploads/doctors/c6d52a431360ecc0051ee227228b73b5.jpg"},
-    {id:3,name:"Dr. K R Mukesh",degree:"MBBS, DCH, FAGE ( Pediatricics)",specialty:"Pediatricics",experience:"20+ years",fee:"Hospital to confirm",days:["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"],leaveDates:[],preferredTimes:["Evening"],photo:"	https://www.santhinursinghome.com/uploads/doctors/ab6516b540e727d53f542e6b31a2040f.jpg"},
-    {id:4,name:"Dr. Sreekala Rajesh",degree:"MBBS, DGO (Gynaecology)",specialty:"Gynaecology",experience:"20+ years",fee:"Hospital to confirm",days:["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"],leaveDates:[],preferredTimes:["Morning","Evening"],photo:"	https://www.santhinursinghome.com/uploads/doctors/fd5beff39922ccc8cf93e9307307f9e3.jpg"},
-    {id:5,name:"Dr. M A Vinod",degree:"BDS, MDS (Dental)",specialty:"Dental",experience:"20+ years",fee:"Hospital to confirm",days:["Tuesday","Friday"],leaveDates:[],preferredTimes:["Evening"],photo:"https://www.santhinursinghome.com/uploads/doctors/f05f4e2efbcc09d2d7536546a7f0b2cd.jpg"},
-    {id:6,name:"Dr. Sugadoss",degree:"MBBS (Casualty RMO)",specialty:"Casualty RMO",experience:"20+ years",fee:"Hospital to confirm",days:["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"],leaveDates:[],preferredTimes:["Any available time"],photo:"https://www.santhinursinghome.com/uploads/doctors/1a40ff6c74606b90a4ca73ed0f4520e5.jpg"}
+    {id:1,name:"Dr. Rajesh Krishnan",degree:"MBBS, MD (General Medicine)",specialty:"General Medicine",experience:"20+ years",fee:"Hospital to confirm",days:["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"],leaveDates:["2026-12-25"],bookingCompleteDates:["2026-12-23"],preferredTimes:["Morning(10:00 AM to 1:30 PM)","Evening(3:30 PM to 5:00 PM)"],specialSessions:{"2026-11-11":["Morning"]},photo:"https://www.santhinursinghome.com/uploads/doctors/6aa3dd406456e9541a532e64f2dea5c4.jpeg"},
+    {id:2,name:"Dr. Shgaji P S",degree:"MBBS, MD (General Medicine)",specialty:"General Medicine",experience:"20+ years",fee:"Hospital to confirm",days:["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"],leaveDates:[],bookingCompleteDates:[],preferredTimes:["Morning","Evening"],specialSessions:{},photo:"https://www.santhinursinghome.com/uploads/doctors/c6d52a431360ecc0051ee227228b73b5.jpg"},
+    {id:3,name:"Dr. K R Mukesh",degree:"MBBS, DCH, FAGE ( Pediatricics)",specialty:"Pediatricics",experience:"20+ years",fee:"Hospital to confirm",days:["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"],leaveDates:[],bookingCompleteDates:[],preferredTimes:["Evening"],specialSessions:{},photo:"	https://www.santhinursinghome.com/uploads/doctors/ab6516b540e727d53f542e6b31a2040f.jpg"},
+    {id:4,name:"Dr. Sreekala Rajesh",degree:"MBBS, DGO (Gynaecology)",specialty:"Gynaecology",experience:"20+ years",fee:"Hospital to confirm",days:["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"],leaveDates:[],bookingCompleteDates:[],preferredTimes:["Morning","Evening"],specialSessions:{},photo:"	https://www.santhinursinghome.com/uploads/doctors/fd5beff39922ccc8cf93e9307307f9e3.jpg"},
+    {id:5,name:"Dr. M A Vinod",degree:"BDS, MDS (Dental)",specialty:"Dental",experience:"20+ years",fee:"Hospital to confirm",days:["Tuesday","Friday"],leaveDates:[],bookingCompleteDates:[],preferredTimes:["Evening"],specialSessions:{},photo:"https://www.santhinursinghome.com/uploads/doctors/f05f4e2efbcc09d2d7536546a7f0b2cd.jpg"},
+    {id:6,name:"Dr. Sugadoss",degree:"MBBS (Casualty RMO)",specialty:"Casualty RMO",experience:"20+ years",fee:"Hospital to confirm",days:["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"],leaveDates:[],bookingCompleteDates:[],preferredTimes:["Any available time"],specialSessions:{},photo:"https://www.santhinursinghome.com/uploads/doctors/1a40ff6c74606b90a4ca73ed0f4520e5.jpg"}
+		
   ];
   let activeFilter = "All";
   let selectedDoctorProfile = null;
@@ -209,11 +211,12 @@
       months:["ജനുവരി","ഫെബ്രുവരി","മാർച്ച്","ഏപ്രിൽ","മേയ്","ജൂൺ","ജൂലൈ","ഓഗസ്റ്റ്","സെപ്റ്റംബർ","ഒക്ടോബർ","നവംബർ","ഡിസംബർ"],
       leave:"ഡോക്ടർ അവധിയിലാണ്. മറ്റൊരു തീയതി തിരഞ്ഞെടുക്കുക.", unavailable:"ഈ തീയതിയിൽ ഡോക്ടർ പരിശോധന നടത്തില്ല. മറ്റൊരു തീയതി തിരഞ്ഞെടുക്കുക.",
       noSession:"ഈ തീയതിയിൽ OP സമയം ക്രമീകരിച്ചിട്ടില്ല. ആശുപത്രിയുമായി ബന്ധപ്പെടുക.",
+      bookingComplete:"ഈ ഡോക്ടറുടെ ഈ തീയതിയിലെ ബുക്കിംഗ് പൂർത്തിയായി. മറ്റൊരു തീയതി തിരഞ്ഞെടുക്കുക.", bookingCompleteShort:"ബുക്കിംഗ് പൂർത്തിയായി",
       scheduled:"ഡോക്ടർ ഈ ദിവസം പരിശോധന നടത്തും. ലഭ്യമായ സമയം: ", final:"അന്തിമ സ്ഥിരീകരണം ആശുപത്രിയുടെ ലഭ്യതയ്ക്ക് വിധേയമാണ്.",
       required:"രോഗിയുടെ വിവരങ്ങളും തീയതിയും OP സമയവും പൂരിപ്പിക്കുക.",
       doctorCount:"ഡോക്ടർമാരിൽ നിന്ന് തിരഞ്ഞെടുക്കാം", viewAll:"എല്ലാം കാണുക ↓",
       feeConfirm:"ആശുപത്രിയുമായി സ്ഥിരീകരിക്കുക", leaveLegend:"ചുവപ്പ് = ഡോക്ടർ അവധി",
-      unavailableLegend:"ചാരനിറം = പരിശോധനയില്ലാത്ത / കഴിഞ്ഞ തീയതികൾ",
+      unavailableLegend:"ചാരനിറം = പരിശോധനയില്ലാത്ത / കഴിഞ്ഞ / ബുക്കിംഗ് പൂർത്തിയായ തീയതികൾ",
       previousMonth:"മുൻ മാസം", nextMonth:"അടുത്ത മാസം", close:"അടയ്ക്കുക",
       noSpecificDoctor:"പ്രത്യേക ഡോക്ടറെ തിരഞ്ഞെടുത്തിട്ടില്ല", hello:"നമസ്കാരം, എനിക്ക് ഡോക്ടറുടെ അപ്പോയിന്റ്മെന്റ് അഭ്യർത്ഥിക്കണം.",
       doctor:"ഡോക്ടർ", patient:"രോഗിയുടെ പേര്", patientMobile:"രോഗിയുടെ മൊബൈൽ", notProvided:"നൽകിയിട്ടില്ല",
@@ -247,11 +250,12 @@
       leave:"The doctor is on leave on this date. Please select another available date.",
       unavailable:"The doctor does not consult on this date. Please select another date.",
       noSession:"No OP session has been configured for this date. Please contact the hospital.",
+      bookingComplete:"Bookings for this doctor are complete on this date. Please select another date.", bookingCompleteShort:"Bookings complete",
       scheduled:"The doctor is scheduled. Available OP times: ", final:"Final confirmation is subject to hospital availability.",
       required:"Please complete the patient details, appointment date and preferred OP time.",
       doctorCount:"doctors available to choose from", viewAll:"VIEW ALL ↓",
       feeConfirm:"Confirm with hospital", leaveLegend:"Red = doctor leave",
-      unavailableLegend:"Grey = non-consulting / past dates",
+      unavailableLegend:"Grey = non-consulting / past / fully booked dates",
       previousMonth:"Previous month", nextMonth:"Next month", close:"Close",
       noSpecificDoctor:"No specific doctor selected", hello:"Hello, I would like to request a doctor appointment.",
       doctor:"Doctor", patient:"Patient name", patientMobile:"Patient mobile", notProvided:"Not provided",
@@ -323,6 +327,11 @@
     return !!selectedDoctorProfile &&
       (selectedDoctorProfile.leaveDates || []).includes(dateKey(date));
   }
+  // Dates on which this doctor's appointment slots are fully booked.
+  function isDoctorBookingComplete(date){
+    return !!selectedDoctorProfile &&
+      (selectedDoctorProfile.bookingCompleteDates || []).includes(dateKey(date));
+  }
   function getPreferredTimesForDate(date){
     if(!selectedDoctorProfile) return ["Morning","Evening","Any available time"];
     const specialSessions=selectedDoctorProfile.specialSessions || {};
@@ -356,6 +365,11 @@
     const weekday=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"][new Date(date+"T12:00:00").getDay()];
     const selectedTime=document.getElementById("visitTime").value;
     message.style.display="block";
+    if((selectedDoctorProfile.bookingCompleteDates || []).includes(date)){
+      message.className="small rounded-3 p-2 text-danger bg-danger-subtle";
+      message.textContent=tr("bookingComplete");
+      return;
+    }
     if((selectedDoctorProfile.leaveDates || []).includes(date)){
       message.className="small rounded-3 p-2 text-danger bg-danger-subtle";
       message.textContent=tr("leave");
@@ -396,14 +410,17 @@
       const weekday=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"][date.getDay()];
       const isConsultingDay=!selectedDoctorProfile || selectedDoctorProfile.days.includes(weekday);
       const isLeaveDate=isDoctorOnLeave(date);
+      const isBookingComplete=isDoctorBookingComplete(date);
       const isPast=dateKey(date)<dateKey(today);
       const button=document.createElement("button");
       button.type="button"; button.className="calendar-day"; button.textContent=day;
-      button.disabled=isPast || !isConsultingDay || isLeaveDate;
+      button.disabled=isPast || !isConsultingDay || isLeaveDate || isBookingComplete;
       if(isLeaveDate) button.classList.add("leave-day");
-      const unavailableReason=isPast?tr("pastDate"):(isLeaveDate?tr("leaveDay"):(!isConsultingDay?tr("nonConsulting"):tr("available")));
+      if(isBookingComplete) button.classList.add("booking-complete-day");
+      const unavailableReason=isPast?tr("pastDate"):(isBookingComplete?tr("bookingCompleteShort"):(isLeaveDate?tr("leaveDay"):(!isConsultingDay?tr("nonConsulting"):tr("available"))));
       button.setAttribute("aria-label",date.toDateString()+" — "+unavailableReason);
       if(isLeaveDate) button.title=tr("leaveDay");
+      if(isBookingComplete) button.title=tr("bookingCompleteShort");
       if(dateInput.value===dateKey(date))button.classList.add("selected");
       button.addEventListener("click",()=>{
         if(button.disabled)return;
@@ -475,17 +492,20 @@
     if(selectedDoctorProfile){
       const weekday=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"][new Date(date+"T12:00:00").getDay()];
       const isLeave=(selectedDoctorProfile.leaveDates || []).includes(date);
+      const isBookingComplete=(selectedDoctorProfile.bookingCompleteDates || []).includes(date);
       const isConsulting=selectedDoctorProfile.days.includes(weekday);
       const validTimes=getPreferredTimesForDate(date);
-      if(isLeave || !isConsulting || !validTimes.includes(preferredTime)){
+      if(isLeave || isBookingComplete || !isConsulting || !validTimes.includes(preferredTime)){
         const msg=document.getElementById("availabilityMessage");
         msg.style.display="block";
         msg.className="small rounded-3 p-2 text-danger bg-danger-subtle";
-        msg.textContent=isLeave
+        msg.textContent=isBookingComplete
+          ? tr("bookingComplete")
+          : (isLeave
           ? tr("leave")
           : (!isConsulting
             ? tr("doctorNotConsulting")+" "+tr("selectAnotherDay")
-            : tr("timeUnavailable"));
+            : tr("timeUnavailable")));
         dateInput.value="";
         populatePreferredTimes("",true);
         return;
