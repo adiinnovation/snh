@@ -84,7 +84,7 @@
 
   <section class="hero">
     <!--<div class="eyebrow">Simple • Secure • Convenient</div>-->
-   <!-- <h1><span data-i18n="heroTitle">നിങ്ങളുടെ ആരോഗ്യത്തിനായി<br>ഡോക്ടറെ കണ്ടെത്തൂ.</span></h1>-->
+  <!--  <h1><span data-i18n="heroTitle">നിങ്ങളുടെ ആരോഗ്യത്തിനായി<br>ഡോക്ടറെ കണ്ടെത്തൂ.</span></h1>-->
     <p><span data-i18n="heroDesc">വിദഗ്ധ ഡോക്ടറെ തിരഞ്ഞെടുത്ത് ഏതാനും ഘട്ടങ്ങളിലൂടെ അപ്പോയിന്റ്മെന്റ് അഭ്യർത്ഥിക്കൂ.</span></p>
     <div class="search-wrap">
       <span class="search-icon">⌕</span>
@@ -148,6 +148,9 @@
           <input type="hidden" id="selectedDoctor">
           <div class="row g-3">
             <div class="col-12"><label class="form-label" for="patientName" data-i18n="patientName">Patient full name *</label><input class="form-control" id="patientName" required placeholder="Enter patient name" data-i18n-placeholder="namePlaceholder"></div>
+            <div class="col-12"><label class="form-label" for="houseName" data-i18n="houseName">House name</label><input class="form-control" id="houseName" placeholder="Enter house name" data-i18n-placeholder="housePlaceholder"></div>
+            <div class="col-12"><label class="form-label" for="patientPlace" data-i18n="place">Place</label><input class="form-control" id="patientPlace" placeholder="Enter place" data-i18n-placeholder="placePlaceholder"></div>
+            <div class="col-12"><label class="form-label" for="patientDistrict" data-i18n="district">District</label><input class="form-control" id="patientDistrict" placeholder="Enter district" data-i18n-placeholder="districtPlaceholder"></div>
             <div class="col-12"><label class="form-label" for="patientPhone" data-i18n="mobile">Mobile number *</label><input class="form-control" id="patientPhone" type="tel" required pattern="[0-9+() -]{8,16}" placeholder="Your contact number" data-i18n-placeholder="phonePlaceholder"></div>
             <div class="col-12"><label class="form-label" for="opNumber" data-i18n="opLabel">OP number (optional)</label><input class="form-control" id="opNumber" type="text" placeholder="Enter OP number if already registered" data-i18n-placeholder="opPlaceholder"></div>
             <div class="col-12"><label class="form-label" for="visitDate" data-i18n="date">Preferred date *</label><input class="form-control" id="visitDate" type="text" placeholder="Choose date" data-i18n-placeholder="chooseDate" readonly required autocomplete="off" aria-haspopup="dialog" aria-expanded="false"><div id="datePicker" class="date-picker mt-2" role="dialog" aria-label="Choose appointment date" data-i18n-aria="calendar" hidden><div class="calendar-head"><button type="button" id="prevMonth" aria-label="Previous month" data-i18n-aria="previousMonth">‹</button><strong id="calendarMonth"></strong><button type="button" id="nextMonth" aria-label="Next month" data-i18n-aria="nextMonth">›</button></div><div id="calendarWeekdays" class="calendar-grid calendar-weekdays"><span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span></div><div id="calendarDays" class="calendar-grid"></div><div class="calendar-legend"><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#d92d20;margin-right:4px"></span><span data-i18n="leaveLegend">Red = doctor leave</span> &nbsp; • &nbsp; <span data-i18n="unavailableLegend">Grey = non-consulting / past dates</span></div></div></div>
@@ -167,17 +170,12 @@
 <script>
   // DEMO DATA: replace these sample profiles and photo URLs with verified clinic information.
   const doctors = [
-    {id:1,name:"Dr. Rajesh Krishnan",degree:"MBBS, MD (General Medicine)",specialty:"General Medicine",experience:"20+",fee:"Hospital to confirm",days:["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"],leaveDates:["2026-12-25"],preferredTimes:["Morning(10:00 AM to 01:00 PM)","Evening(03:30 PM to 05:00 PM"],specialSessions:{"2026-12-26":["Morning"]},photo:"https://www.santhinursinghome.com/uploads/doctors/6aa3dd406456e9541a532e64f2dea5c4.jpeg"},
-    
-	{id:2,name:"Dr. Shgaji P S",degree:"MBBS, MD (General Medicine)",specialty:"General Medicine",experience:"20+",fee:"Hospital to confirm",days:["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"],leaveDates:[],preferredTimes:["Morning","Evening"],photo:"https://www.santhinursinghome.com/uploads/doctors/c6d52a431360ecc0051ee227228b73b5.jpg"},
-   
-   {id:3,name:"Dr. K R Mukesh",degree:"MBBS, DCH, FAGE ( Pediatricics)",specialty:"Pediatricics",experience:"20+",fee:"Hospital to confirm",days:["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"],leaveDates:[],preferredTimes:["Evening"],photo:"	https://www.santhinursinghome.com/uploads/doctors/ab6516b540e727d53f542e6b31a2040f.jpg"},
-  
-  {id:4,name:"Dr. Sreekala Rajesh",degree:"MBBS, DGO (Gynaecology)",specialty:"Gynaecology",experience:"20+",fee:"Hospital to confirm",days:["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"],leaveDates:[],preferredTimes:["Morning","Evening"],photo:"	https://www.santhinursinghome.com/uploads/doctors/fd5beff39922ccc8cf93e9307307f9e3.jpg"},
-   
-   {id:5,name:"Dr. M A Vinod",degree:"BDS, MDS (Dental)",specialty:"Dental",experience:"20+",fee:"Hospital to confirm",days:["Tuesday","Friday"],leaveDates:[],preferredTimes:["Evening"],photo:"https://www.santhinursinghome.com/uploads/doctors/f05f4e2efbcc09d2d7536546a7f0b2cd.jpg"},
-  
-  {id:6,name:"Dr. Sugadoss",degree:"MBBS (Casualty RMO)",specialty:"Casualty RMO",experience:"20+",fee:"Hospital to confirm",days:["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"],leaveDates:[],preferredTimes:["Any available time"],photo:"https://www.santhinursinghome.com/uploads/doctors/1a40ff6c74606b90a4ca73ed0f4520e5.jpg"}
+    {id:1,name:"Dr. Rajesh Krishnan",degree:"MBBS, MD (General Medicine)",specialty:"General Medicine",experience:"20+ years",fee:"Hospital to confirm",days:["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"],leaveDates:["2026-12-25"],preferredTimes:["Morning(10:00 AM to 1:30 PM)","Evening(3:30 PM to 5:00 PM)"],specialSessions:{"2026-11-11":["Morning"]},photo:"https://www.santhinursinghome.com/uploads/doctors/6aa3dd406456e9541a532e64f2dea5c4.jpeg"},
+    {id:2,name:"Dr. Shgaji P S",degree:"MBBS, MD (General Medicine)",specialty:"General Medicine",experience:"20+ years",fee:"Hospital to confirm",days:["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"],leaveDates:[],preferredTimes:["Morning","Evening"],photo:"https://www.santhinursinghome.com/uploads/doctors/c6d52a431360ecc0051ee227228b73b5.jpg"},
+    {id:3,name:"Dr. K R Mukesh",degree:"MBBS, DCH, FAGE ( Pediatricics)",specialty:"Pediatricics",experience:"20+ years",fee:"Hospital to confirm",days:["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"],leaveDates:[],preferredTimes:["Evening"],photo:"	https://www.santhinursinghome.com/uploads/doctors/ab6516b540e727d53f542e6b31a2040f.jpg"},
+    {id:4,name:"Dr. Sreekala Rajesh",degree:"MBBS, DGO (Gynaecology)",specialty:"Gynaecology",experience:"20+ years",fee:"Hospital to confirm",days:["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"],leaveDates:[],preferredTimes:["Morning","Evening"],photo:"	https://www.santhinursinghome.com/uploads/doctors/fd5beff39922ccc8cf93e9307307f9e3.jpg"},
+    {id:5,name:"Dr. M A Vinod",degree:"BDS, MDS (Dental)",specialty:"Dental",experience:"20+ years",fee:"Hospital to confirm",days:["Tuesday","Friday"],leaveDates:[],preferredTimes:["Evening"],photo:"https://www.santhinursinghome.com/uploads/doctors/f05f4e2efbcc09d2d7536546a7f0b2cd.jpg"},
+    {id:6,name:"Dr. Sugadoss",degree:"MBBS (Casualty RMO)",specialty:"Casualty RMO",experience:"20+ years",fee:"Hospital to confirm",days:["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"],leaveDates:[],preferredTimes:["Any available time"],photo:"https://www.santhinursinghome.com/uploads/doctors/1a40ff6c74606b90a4ca73ed0f4520e5.jpg"}
   ];
   let activeFilter = "All";
   let selectedDoctorProfile = null;
@@ -198,7 +196,8 @@
       noDoctors:"ഡോക്ടർമാരെ കണ്ടെത്താനായില്ല. മറ്റൊരു തിരച്ചിലോ വിഭാഗമോ തിരഞ്ഞെടുക്കുക.",
       viewAll:"എല്ലാം കാണുക ↓", book:"അപ്പോയിന്റ്മെന്റ് ബുക്ക് ചെയ്യുക →",
       consulting:"ദിവസങ്ങൾ", timing:"സമയം", experience:"പരിചയം", appointmentRequest:"അപ്പോയിന്റ്മെന്റ് അഭ്യർത്ഥന",
-      bookDoctor:"ഡോക്ടറെ ബുക്ക് ചെയ്യുക", patientName:"രോഗിയുടെ പൂർണ്ണ പേര് *", mobile:"മൊബൈൽ നമ്പർ *",
+      bookDoctor:"ഡോക്ടറെ ബുക്ക് ചെയ്യുക", patientName:"രോഗിയുടെ പൂർണ്ണ പേര് *", houseName:"വീട്ടുപേര്", place:"സ്ഥലം", district:"ജില്ല", mobile:"മൊബൈൽ നമ്പർ *",
+      housePlaceholder:"വീട്ടുപേര് നൽകുക", placePlaceholder:"സ്ഥലം നൽകുക", districtPlaceholder:"ജില്ല നൽകുക",
       op:"OP നമ്പർ", optional:"(നിർബന്ധമില്ല)", namePlaceholder:"രോഗിയുടെ പേര് നൽകുക",
       phonePlaceholder:"മൊബൈൽ നമ്പർ നൽകുക", opPlaceholder:"രജിസ്റ്റർ ചെയ്തിട്ടുണ്ടെങ്കിൽ OP നമ്പർ നൽകുക",
       date:"ആവശ്യമായ തീയതി *", chooseDate:"തീയതി തിരഞ്ഞെടുക്കുക", time:"ആവശ്യമായ സമയം",
@@ -235,6 +234,8 @@
       noDoctors:"No doctors found. Try another search or speciality.", viewAll:"VIEW ALL ↓",
       book:"Book appointment →", consulting:"Consulting", timing:"Timing", experience:"Experience",
       appointmentRequest:"Appointment request", bookDoctor:"Book a doctor", patientName:"Patient full name *",
+      houseName:"House name", place:"Place", district:"District",
+      housePlaceholder:"Enter house name", placePlaceholder:"Enter place", districtPlaceholder:"Enter district",
       mobile:"Mobile number *", op:"OP number", optional:"(optional)", namePlaceholder:"Enter patient name",
       phonePlaceholder:"Your contact number", opPlaceholder:"Enter OP number if already registered",
       date:"Preferred date *", chooseDate:"Choose date", time:"Preferred time", selectTime:"Select preferred time",
@@ -495,6 +496,9 @@
       "",
       tr("doctor")+": "+document.getElementById("selectedDoctor").value,
       tr("patient")+": "+name,
+      tr("houseName")+": "+(document.getElementById("houseName").value.trim()||tr("notProvided")),
+      tr("place")+": "+(document.getElementById("patientPlace").value.trim()||tr("notProvided")),
+      tr("district")+": "+(document.getElementById("patientDistrict").value.trim()||tr("notProvided")),
       tr("patientMobile")+": "+phone,
       tr("opLabel")+": "+(document.getElementById("opNumber").value.trim()||tr("notProvided")),
       tr("preferredDate")+": "+date,
@@ -503,8 +507,24 @@
       "",
       tr("confirmRequest")
     ].join("\n");
-    window.open("https://wa.me/918589900277?text="+encodeURIComponent(details),"_blank","noopener");
+    // Open WhatsApp with the complete booking message before clearing the form.
+    const whatsappUrl = "https://wa.me/918589900277?text=" + encodeURIComponent(details);
+    const whatsappTab = window.open(whatsappUrl, "_blank");
+
+    // Clear the form after handing the request to the browser/WhatsApp.
+    document.getElementById("bookingForm").reset();
+    selectedDoctorProfile = null;
+    document.getElementById("selectedDoctor").value = "";
+    dateInput.value = "";
+    datePicker.hidden = true;
+    dateInput.setAttribute("aria-expanded", "false");
+    document.getElementById("availabilityMessage").style.display = "none";
+    calendarMonth = new Date(today.getFullYear(), today.getMonth(), 1);
+    populatePreferredTimes("", true);
     modal.hide();
+
+    // If the browser blocked a new tab, continue to WhatsApp in this tab.
+    if (!whatsappTab) window.location.href = whatsappUrl;
   });
   document.getElementById("languageSelect").value="en";
   applyLanguage("en");
